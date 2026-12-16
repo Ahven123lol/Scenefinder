@@ -1,5 +1,7 @@
 name: APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,7 +13,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.7" }
       - run: gradle -p SceneFinder assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SceneFinder-apk
-          path: SceneFinder/app/build/outputs/apk/debug/app-debug.apk
+      - run: gh release create build-${{ github.run_number }} SceneFinder/app/build/outputs/apk/debug/app-debug.apk --title "Scene Finder ${{ github.run_number }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
